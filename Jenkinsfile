@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = 'lakshmee04/second-ia'
+        DOCKER_IMAGE = 'jazzspy/second-ia'
     }
 
     stages {
@@ -17,7 +17,7 @@ pipeline {
 
         stage('Maven Build and Test') {
             steps {
-                bat 'mvn clean package'
+                bat 'mvn -B clean package'
             }
             post {
                 always {
@@ -29,7 +29,7 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarLocal') {
-                    bat 'mvn sonar:sonar -Dsonar.projectKey=Second-IA'
+                    bat 'mvn -B sonar:sonar -Dsonar.projectKey=Second-IA'
                 }
             }
         }
@@ -44,7 +44,7 @@ pipeline {
         stage('DockerHub Push') {
             steps {
                 withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-creds',
+                    credentialsId: 'dockerhub-login',
                     usernameVariable: 'DOCKER_USER',
                     passwordVariable: 'DOCKER_TOKEN'
                 )]) {
@@ -57,3 +57,4 @@ pipeline {
         }
     }
 }
+
